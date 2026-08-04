@@ -112,6 +112,51 @@ const navItems: { id: Page; label: string; icon: React.ReactNode }[] = [
 
     Project Overview
   </button>
+  <button
+  onClick={() =>
+    window.open(
+      "https://github.com/bhavanarasamsetti/payflow-support-intelligence",
+      "_blank"
+    )
+  }
+  style={{
+    width: "100%",
+    display: "flex",
+    alignItems: "center",
+    gap: 10,
+    padding: "10px 12px",
+    borderRadius: 8,
+    border: "none",
+    cursor: "pointer",
+    background: "transparent",
+    color: "#9CA3AF",
+    fontFamily: "inherit",
+    fontSize: 14,
+    fontWeight: 400,
+    transition: "all 0.15s ease",
+    textAlign: "left",
+    marginTop: 2,
+  }}
+  onMouseEnter={(e) => {
+    e.currentTarget.style.background = "rgba(255,255,255,0.05)";
+    e.currentTarget.style.color = "white";
+  }}
+  onMouseLeave={(e) => {
+    e.currentTarget.style.background = "transparent";
+    e.currentTarget.style.color = "#9CA3AF";
+  }}
+>
+  <svg
+    width="18"
+    height="18"
+    viewBox="0 0 24 24"
+    fill="currentColor"
+  >
+    <path d="M12 .5C5.65.5.5 5.65.5 12A11.5 11.5 0 008.35 22.9c.58.1.79-.25.79-.56v-2.02c-3.2.7-3.87-1.54-3.87-1.54-.52-1.33-1.28-1.68-1.28-1.68-1.05-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.03 1.76 2.7 1.25 3.36.95.1-.75.4-1.25.73-1.54-2.55-.29-5.23-1.28-5.23-5.69 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.47.11-3.06 0 0 .97-.31 3.19 1.18a11.1 11.1 0 015.8 0c2.22-1.49 3.19-1.18 3.19-1.18.63 1.59.23 2.77.11 3.06.74.81 1.19 1.84 1.19 3.1 0 4.42-2.69 5.39-5.25 5.68.41.35.78 1.03.78 2.08v3.08c0 .31.21.67.8.56A11.5 11.5 0 0023.5 12C23.5 5.65 18.35.5 12 .5z" />
+  </svg>
+
+  GitHub Repository
+</button>
       </nav>
 
 
