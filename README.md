@@ -16,11 +16,19 @@
 
 <p align="center">
 
-<img src="screenshots/dashboard.png" width="95%">
+🌐 **Live Demo:** https://payflow-support-intelligence.vercel.app/
+
+
 
 </p>
 
 ---
+<p align="center">
+
+<img src="screenshots/dashboard.png" width="95%">
+
+</p>
+
 
 ---
 
@@ -50,6 +58,8 @@ The application automatically:
 <img src="docs/architecture.png" width="100%">
 
 </p>
+
+The system combines AI-powered ticket classification, workflow automation, and business integrations to streamline enterprise customer support operations.
 
 ---
 
@@ -121,6 +131,8 @@ The application automatically:
 | Backend | Node.js • Express |
 | Artificial Intelligence | OpenAI GPT-4.1 Mini |
 | Workflow Automation | n8n |
+| Containerization | Docker |
+| Deployment | Google Cloud Run • Vercel |
 | Business Integrations | Google Sheets • Notion • Slack |
 
 ---
@@ -222,12 +234,32 @@ npm install
 
 ---
 
+# Docker
+
+The backend is containerized using Docker for local development and deployment to Google Cloud Run.
+
+Build the Docker image:
+
+```bash
+cd server
+docker build -t payflow-support-backend .
+```
+
+Run the container:
+
+```bash
+docker run -p 5001:5001 payflow-support-backend
+```
+---
+
 # Environment Variables
 
 Create a `.env` file inside the **server** directory.
 
 ```env
-OPENAI_API_KEY=your_key
+NOTION_API_KEY=your_notion_api_key
+NOTION_DATABASE_ID=your_database_id
+OPENAI_API_KEY=your_openai_api_key
 PORT=5001
 ```
 
@@ -259,7 +291,7 @@ npm start
 npm run dev
 ```
 
-The application will be available at:
+Local Development URLs:
 
 ```text
 Frontend : http://localhost:5173
@@ -356,23 +388,20 @@ After all workflows are running, refresh the dashboard to view the updated data.
 
 # Deployment
 
-Recommended Deployment:
+| Component | Platform |
+|------------|-----------|
+| Frontend | Vercel |
+| Backend | Google Cloud Run |
+| Containerization | Docker |
+| Workflow Automation | n8n |
+| Database | Notion |
+| Business Integrations | Google Sheets • Notion • Slack |
 
-Frontend → Vercel
+The backend is containerized using **Docker** and deployed to **Google Cloud Run**, while the frontend is deployed to **Vercel**. Workflow automation is orchestrated using **n8n**.
 
-Backend → Render
+**Backend API Endpoint**
 
-Workflow Automation → n8n Cloud
-
-Business Integrations
-
-Google Sheets
-
-Notion
-
-Slack
-
----
+`https://payflow-support-backend-610039392906.europe-west3.run.app/api/tickets`
 
 # Future Enhancements
 
