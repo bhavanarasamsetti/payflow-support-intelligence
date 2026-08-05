@@ -13,7 +13,7 @@ app.use(express.json());
 
 
 
-const PORT = 5001;
+const PORT = process.env.PORT || 5001;
 app.get("/api/tickets", async (req, res) => {
   try {
     const response = await notion.dataSources.query({
@@ -48,6 +48,6 @@ res.json(tickets);
     });
   }
 });
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on port ${PORT}`);
 });

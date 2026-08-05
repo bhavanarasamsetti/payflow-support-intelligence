@@ -27,7 +27,6 @@ export default function DashboardPage({
   api
     .get("/api/tickets")
     .then((response) => {
-       console.log(response.data);
       setTickets(response.data);
 
       if (response.data.length > 0) {
@@ -38,7 +37,6 @@ export default function DashboardPage({
       console.error(error);
     });
 }, []);
-
   
  
 
