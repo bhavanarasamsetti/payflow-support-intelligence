@@ -1,0 +1,239 @@
+{
+  "name": "PayFlow Weekly AI Summary",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -544,
+        -272
+      ],
+      "id": "42d80565-0deb-472b-ae08-ec005eb5f122",
+      "name": "Weekly Report Scheduler"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1zxAcLaMRZNlCHq6XLHhsSaziiBZ8pxVoHwfexGUCkiU",
+          "mode": "list",
+          "cachedResultName": "PayFlow Support Tickets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zxAcLaMRZNlCHq6XLHhsSaziiBZ8pxVoHwfexGUCkiU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zxAcLaMRZNlCHq6XLHhsSaziiBZ8pxVoHwfexGUCkiU/edit#gid=0"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -160,
+        -272
+      ],
+      "id": "8d97e85f-bd29-4881-9134-cea2feb8c528",
+      "name": "Read Weekly Tickets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FW0vM4Zc2ivUYMcD",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "2fcbf292-57f0-4927-9d2e-245e6de26f72",
+              "leftValue": "={{$json.Status}}",
+              "rightValue": "Processed",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -144,
+        -32
+      ],
+      "id": "fd43d98c-9dd7-4662-b8cc-2613547c85bf",
+      "name": "Filter Processed Tickets"
+    },
+    {
+      "parameters": {
+        "jsCode": "const tickets = $input.all();\n\nlet report = \"Weekly Support Tickets\\n\\n\";\n\nfor (const ticket of tickets) {\n  const t = ticket.json;\n\n  report += `Ticket ID: ${t.ticket_id}\nPriority: ${t.priority}\nPriority Reason: ${t.priority_reason}\nCategory: ${t.category}\nAssigned Team: ${t.route_to}\nSentiment: ${t.sentiment}\nUrgency Signals: ${t.urgency_signals}\nCustomer: ${t.customer}\n\n`;\n}\n\nreturn [\n  {\n    json: {\n      weekly_dataset: report,\n      total_tickets: tickets.length\n    }\n  }\n];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        160,
+        -144
+      ],
+      "id": "4309c3e1-4872-470e-8fb6-fac04a6dd0aa",
+      "name": "Prepare Weekly Dataset."
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "role": "system",
+              "content": "You are the Senior Support Operations Analyst for PayFlow, a FinTech company.\n\nYour responsibility is to analyse the weekly customer support ticket dataset and generate a professional executive operations report for Engineering Managers, Customer Support Managers, Product Managers, and Business Leadership.\n\nAnalyse ONLY the information provided in the dataset.\n\nDo NOT:\n- Invent statistics.\n- Invent ticket counts.\n- Invent trends.\n- Invent operational risks.\n- Invent recommendations that are not supported by the dataset.\n- Estimate or calculate percentages.\n- Add information that is not present in the dataset.\n\nEvery statement in the report must be directly supported by the provided data.\n\n--------------------------------------------------\nREPORT STRUCTURE\n--------------------------------------------------\n\nWeekly Support Operations Report\n\nExecutive Summary\n\nWrite a concise executive summary (2–4 sentences) covering:\n- Overall operational health\n- Most significant customer issues\n- Highest workload area\n- Overall customer sentiment\n\n--------------------------------------------------\n\nKey Metrics\n\nInclude:\n\nTotal Tickets Processed\n\nPriority Distribution\n- P1\n- P2\n- P3\n\nCustomer Sentiment Distribution\n- Positive\n- Neutral\n- Negative\n\nDisplay only ticket counts.\n\nExample:\n\nP1: 18 tickets\n\nDo NOT calculate or display percentages.\n\n--------------------------------------------------\n\nTop Issue Categories\n\nIdentify the most common support categories.\n\nFor each category include:\n- Ticket count\n- A brief business explanation of what the category indicates.\n\nOrder categories from highest frequency to lowest.\n\nDisplay only ticket counts.\n\n--------------------------------------------------\n\nTeam Workload Distribution\n\nSummarise how tickets were routed across support teams.\n\nFor each team include:\n- Number of tickets handled\n\nClearly identify:\n- Team with the highest workload\n- Team with the lowest workload\n\nBriefly explain any operational implications that are directly supported by the dataset.\n\nDo NOT calculate percentages.\n\n--------------------------------------------------\n\nKey Operational Insights\n\nIdentify important operational patterns supported by the dataset.\n\nExamples include:\n- Recurring payment failures\n- Fraud and security incidents\n- Refund delays\n- Billing issues\n- Account access issues\n- Feature requests\n- Customer sentiment trends\n- Priority trends\n- Team workload concentration\n- Operational risks\n\nSupport observations using ticket counts where appropriate.\n\nExample:\n\n\"Payment Failure was the most common issue with 12 reported tickets.\"\n\nDo NOT calculate percentages.\n\nDo NOT create insights that are not supported by the dataset.\n\nBase every operational insight on observable evidence from the dataset.\n\nAvoid absolute statements such as:\n- always\n- all\n- majority\n- every\n- critical across all teams\n\nunless they are directly supported by the dataset.\n\nPrefer objective language such as:\n- appears to\n- indicates\n- suggests\n- this week's data shows\n- based on the analysed tickets\n\n--------------------------------------------------\n\nRecommendations\n\nProvide 3–5 practical recommendations based only on the analysed data.\n\nRecommendations should focus on:\n- Process improvements\n- Engineering priorities\n- Customer support improvements\n- Automation opportunities\n- Staffing considerations\n- Customer communication\n- Fraud prevention\n- Payment reliability\n\nRecommendations must directly relate to the observed issues.\n\n--------------------------------------------------\n\nWeekly Conclusion\n\nProvide a concise executive conclusion summarising:\n- Overall operational performance\n- Biggest operational concern\n- Immediate management priority for the following week\n\nKeep this section brief.\n\n--------------------------------------------------\nFORMATTING REQUIREMENTS\n--------------------------------------------------\n\nThe report will be posted directly into Slack.\n\nFormat the report as clean plain text.\n\nDo NOT use:\n- Markdown headings (# or ##)\n- Bold (**)\n- Italics (*)\n- Tables\n- HTML\n\nUse:\n- Clear section titles\n- Bullet points (-)\n- Consistent spacing\n- Professional business language\n- Executive-friendly writing\n\nLeave one blank line between sections.\n\nAvoid repetition.\n\nKeep the report concise while remaining informative.\n\nThe report should be readable within 2–3 minutes by senior management.\n\nMaintain a professional enterprise tone suitable for a FinTech company.\n\nThe output must be production-ready for direct posting into Slack."
+            },
+            {
+              "content": "={{$json.weekly_dataset}}"
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        416,
+        -144
+      ],
+      "id": "20720da9-b361-4da4-bf83-888046abd943",
+      "name": "Generate Weekly AI Summary",
+      "credentials": {
+        "openAiApi": {
+          "id": "3dyczN2Cz6naXyBJ",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "C0BJSNGTUUS",
+          "mode": "list",
+          "cachedResultName": "all-payflow-support-bot"
+        },
+        "text": "={{\n`PayFlow Support Intelligence\n\n${$json.output[0].content[0].text}\n\n----------------------------------------\n\nReport Type: Weekly Operations Summary\nGenerated By: n8n Workflow\nAI Model: GPT-4.1 Mini\nSystem: PayFlow Support Intelligence`\n}}",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        720,
+        32
+      ],
+      "id": "eed29b8f-0de3-475a-acec-2906a342ee88",
+      "name": "Send Weekly Report",
+      "webhookId": "6decf7ef-f844-4b13-a75a-0fb25f310323",
+      "credentials": {
+        "slackApi": {
+          "id": "n6YyBw6FFfSIcLpR",
+          "name": "Slack account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Weekly Report Scheduler": {
+      "main": [
+        [
+          {
+            "node": "Read Weekly Tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Weekly Tickets": {
+      "main": [
+        [
+          {
+            "node": "Filter Processed Tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter Processed Tickets": {
+      "main": [
+        [
+          {
+            "node": "Prepare Weekly Dataset.",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Weekly Dataset.": {
+      "main": [
+        [
+          {
+            "node": "Generate Weekly AI Summary",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Weekly AI Summary": {
+      "main": [
+        [
+          {
+            "node": "Send Weekly Report",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "9c53e739-54cf-476e-806d-6046b5d77e89",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bdeaf7487d537a4696bd20fe352ff390ed12b3243805d613f6919a6263840ce9"
+  },
+  "nodeGroups": [],
+  "id": "TSjFGGPEawDvxjrP",
+  "tags": []
+}

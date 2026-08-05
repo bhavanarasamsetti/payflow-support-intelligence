@@ -14,6 +14,14 @@
 
 </p>
 
+<p align="center">
+
+<img src="screenshots/dashboard.png" width="95%">
+
+</p>
+
+---
+
 ---
 
 # Project Overview
@@ -33,13 +41,7 @@ The application automatically:
 
 ---
 
-# Why This Project?
 
-This project was designed to simulate a real-world enterprise customer support workflow rather than a simple AI demo.
-
-It combines **Large Language Models**, **workflow automation**, **business integrations**, and a **modern frontend dashboard** into one complete application similar to what many FinTech companies use internally.
-
----
 
 # System Architecture
 
@@ -84,9 +86,6 @@ It combines **Large Language Models**, **workflow automation**, **business integ
 
 # Application Preview
 
-## Dashboard
-
-![Dashboard](screenshots/dashboard.png)
 
 ---
 
@@ -125,6 +124,29 @@ It combines **Large Language Models**, **workflow automation**, **business integ
 | Business Integrations | Google Sheets • Notion • Slack |
 
 ---
+
+# Business Workflow
+
+```text
+Customer submits ticket
+          │
+          ▼
+Express API
+          │
+          ▼
+OpenAI GPT-4.1 Mini
+          │
+          ▼
+n8n Automation
+      ┌────┼────┐
+      ▼    ▼    ▼
+ Google Sheets
+ Notion
+ Slack
+          │
+          ▼
+Analytics Dashboard
+```
 
 # Project Structure
 
@@ -205,9 +227,16 @@ npm install
 Create a `.env` file inside the **server** directory.
 
 ```env
-OPENAI_API_KEY=your_openai_api_key
+OPENAI_API_KEY=your_key
 PORT=5001
 ```
+
+The following credentials must also be configured inside n8n:
+
+- OpenAI
+- Google Sheets
+- Notion
+- Slack
 
 > Google Sheets, Notion and Slack credentials are configured inside the n8n workflow.
 
@@ -240,21 +269,80 @@ Backend : http://localhost:5001
 
 ---
 
-# n8n Workflow
+# Running the Complete Workflow
 
-The project uses **n8n** as the workflow orchestration engine.
+The application uses **three separate n8n workflows**.
 
-Responsibilities include:
+Import all workflow JSON files from the `docs` folder into your own n8n workspace.
 
-- Ticket routing
-- Business workflow automation
-- Google Sheets synchronization
-- Notion updates
-- Slack notifications
-
-Import the provided workflow into your n8n instance and configure the required credentials before running the automation.
+```
+docs/
+├── 01-demo-workflow.json
+├── 02-support-automation-workflow.json
+└── 03-analytics-workflow.json
+```
 
 ---
+
+## Configure Credentials
+
+Before activating the workflows, configure your own credentials for:
+
+- OpenAI API
+- Google Sheets
+- Notion
+- Slack
+
+Replace all credentials inside n8n with your own accounts.
+
+---
+
+## Workflow Order
+
+### 1. Demo Workflow
+
+Start this workflow first.
+
+Purpose:
+
+- Resets the demo environment
+- Generates sample support tickets
+- Simulates incoming customer requests
+
+---
+
+### 2. Support Automation Workflow
+
+After the demo workflow finishes, activate:
+
+```
+02-support-automation-workflow.json
+```
+
+This workflow:
+
+- Classifies tickets using GPT-4.1 Mini
+- Detects priority
+- Detects sentiment
+- Updates Google Sheets
+- Updates Notion
+- Sends Slack notifications
+
+---
+
+### 3. Analytics Workflow
+
+Finally run:
+
+```
+03-analytics-workflow.json
+```
+
+This workflow calculates dashboard analytics and weekly reporting metrics from the processed ticket data.
+
+---
+
+After all workflows are running, refresh the dashboard to view the updated data.
 
 # API Endpoints
 
@@ -268,11 +356,21 @@ Import the provided workflow into your n8n instance and configure the required c
 
 # Deployment
 
-This project can be deployed using:
+Recommended Deployment:
 
-- Vercel (Frontend)
-- Render / Railway (Backend)
-- n8n Cloud or Self-hosted n8n
+Frontend → Vercel
+
+Backend → Render
+
+Workflow Automation → n8n Cloud
+
+Business Integrations
+
+Google Sheets
+
+Notion
+
+Slack
 
 ---
 
@@ -284,37 +382,19 @@ This project can be deployed using:
 - Multi-language support
 - Email workflow automation
 - Knowledge base integration
-- Real-time monitoring
-- Performance analytics
-- Agent productivity insights
 
 ---
 
-# Key Learning Outcomes
 
-This project demonstrates practical experience with:
-
-- Building enterprise-style React applications
-- Developing REST APIs using Express
-- Integrating Large Language Models using OpenAI
-- Designing AI-powered business workflows
-- Workflow automation with n8n
-- Connecting multiple business systems
-- Building interactive dashboards
-- Designing scalable support operations
-
----
 
 # Author
 
 **Bhavana**
 
-AI Engineer • Full Stack Developer
+AI Engineer
 
-GitHub:
-https://github.com/bhavanarasamsetti
-
----
+- GitHub: https://github.com/bhavanarasamsetti
+- LinkedIn: https://www.linkedin.com/in/bhavana-rasamsetti-a89191349/
 
 # License
 

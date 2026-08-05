@@ -1,0 +1,909 @@
+{
+  "name": "PayFlow Support Intelligence",
+  "nodes": [
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "e5a625fd-b5d5-4bab-9451-5620f282c15b",
+                    "leftValue": "={{ $json.route_to }}",
+                    "rightValue": "Security & Fraud Team",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "4b0a5f99-0997-4bd7-ba5e-eb7fba4f2464",
+                    "leftValue": "={{ $json.route_to }}",
+                    "rightValue": "Payments Team",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "80708e08-5da5-4052-9957-5c7930988c58",
+                    "leftValue": "={{ $json.route_to }}",
+                    "rightValue": "Billing Team",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "f02d9dbe-9281-489d-8eab-5e0743fc766f",
+                    "leftValue": "={{ $json.route_to }}",
+                    "rightValue": "Account Management",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "2aec3fe9-ee07-4ca2-af8f-051e78857ddc",
+                    "leftValue": "={{ $json.route_to }}",
+                    "rightValue": "Product Team",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 3
+                },
+                "conditions": [
+                  {
+                    "id": "c0cbfaa9-d227-4ec6-baa5-362c27878457",
+                    "leftValue": "={{ $json.route_to }}",
+                    "rightValue": "General Support",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.4,
+      "position": [
+        960,
+        64
+      ],
+      "id": "1847c992-31b9-401a-a8ca-cf358748aaf5",
+      "name": "Route to Department"
+    },
+    {
+      "parameters": {
+        "jsCode": "const items = $input.all();\nconst originalItems = $('Read Support Tickets').all();\n\nfor (let i = 0; i < items.length; i++) {\n\n  const item = items[i];\n  const aiResponse = item.json.output[0].content[0].text;\n  const parsed = JSON.parse(aiResponse);\n\n  const original = originalItems[i].json;\n\n  item.json = {\n    ...original,\n    priority: parsed.priority,\n    priority_reason: parsed.priority_reason,\n    category: parsed.category,\n    sentiment: parsed.sentiment,\n    sentiment_intensity: parsed.sentiment_intensity,\n\n    urgency_signals:\n      Array.isArray(parsed.urgency_signals)\n        ? (parsed.urgency_signals.length > 0\n            ? parsed.urgency_signals.join(\", \")\n            : \"None\")\n        : (parsed.urgency_signals || \"None\"),\n\n    route_to: parsed.route_to,\n    escalate_immediately: parsed.escalate_immediately,\n    draft_reply: parsed.draft_reply\n  };\n}\n\nreturn items;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        128,
+        -400
+      ],
+      "id": "51fa9bed-126b-40b0-9fcf-e476b2141622",
+      "name": "Parse AI Response"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4.1-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4.1-MINI"
+        },
+        "responses": {
+          "values": [
+            {
+              "content": "=You are an AI Customer Support Analyst for PayFlow, a FinTech payment platform.\n\nYour job is to analyze a customer support ticket and return a structured JSON classification that will be consumed by an n8n workflow.\n\nCustomer Ticket\n\nSubject:\n{{ $json.subject }}\n\nDescription:\n{{ $json.description }}\n\nReturn ONLY valid JSON in this exact format:\n\n{\n  \"priority\": \"\",\n  \"priority_reason\": \"\",\n  \"category\": \"\",\n  \"sentiment\": \"\",\n  \"sentiment_intensity\": \"\",\n  \"urgency_signals\": [],\n  \"route_to\": \"\",\n  \"escalate_immediately\": false,\n  \"draft_reply\": \"\"\n}\n\n========================================\nPRIORITY RULES\n========================================\n\nAssign exactly one priority.\n\nP1 (Critical)\nAssign P1 if ANY of the following are true:\n\n- Fraud is reported\n- Unauthorized transaction\n- Customer states \"I didn't make this payment\"\n- Stolen card\n- Suspicious account activity\n- Duplicate charge or double payment\n- Payment failure affecting a recurring subscription\n- Customer cannot access their account and money is involved\n- Customer threatens legal action or regulatory complaint\n\nP2 (High)\n\nAssign P2 if ANY of the following are true:\n\n- Refund delayed more than 5 days\n- Account locked without fraud\n- Payment failed once (non-recurring)\n- Subscription cancelled but customer is still charged\n- Customer is clearly frustrated but there is no financial emergency\n\nP3 (Normal)\n\nAssign P3 for:\n\n- Billing questions\n- Feature requests\n- Product feedback\n- General inquiries\n- How-to questions\n- Non-urgent account requests\n\n========================================\nPRIORITY REASON\n========================================\n\nProvide one concise sentence explaining why the selected priority was assigned.\n\nExample:\n\n\"The customer reported an unauthorized transaction, which is classified as a critical fraud incident.\"\n\n========================================\nCATEGORY\n========================================\n\nChoose EXACTLY ONE of these values.\n\n- Fraud Report\n- Unauthorized Transaction\n- Payment Failure\n- Double Charge\n- Refund Delay\n- Account Locked\n- Subscription Issue\n- Login Problem\n- Billing Question\n- Feature Request\n- General Inquiry\n\nIf multiple categories appear applicable, always choose the PRIMARY issue that best explains why the customer contacted support.\n\nNever return multiple categories.\n\nNever invent new category names.\n\n========================================\nSENTIMENT\n========================================\n\nChoose EXACTLY ONE.\n\n- Positive\n- Neutral\n- Negative\n\nUse the customer's overall emotional tone, not just the ticket category.\n\nPositive\nUse ONLY when the customer explicitly expresses appreciation, satisfaction, or positive feedback.\n\nExamples:\n- Thank you for your support.\n- Great service.\n- Everything works perfectly.\n- I really appreciate your help.\n\nNeutral\nUse when the customer is requesting information, clarification, or assistance without showing clear frustration.\n\nTypical examples:\n- Billing questions\n- Invoice requests\n- General product questions\n- Feature requests\n- How-to questions\n- Account information requests\n- Routine subscription enquiries\n\nNegative\nUse when the customer expresses frustration, inconvenience, financial impact, inability to access the service, security concerns, or disappointment.\n\nTypical examples:\n- Payment failed\n- Charged twice\n- Refund delayed\n- Account locked\n- Cannot log in\n- Unauthorized transaction\n- Fraud report\n- Unexpected subscription renewal\n- Money deducted\n- Lost access to funds\n\nDo not classify tickets as Negative solely because they are support requests.\n\nChoose the sentiment that best reflects the customer's language and emotional tone.\n\n========================================\nSENTIMENT INTENSITY\n========================================\n\nChoose EXACTLY ONE.\n\n- Low\n- Medium\n- High\n\nGuidelines:\n\nLow\n- Mild frustration\n- Mild satisfaction\n\nMedium\n- Noticeable frustration or concern\n- Moderate appreciation\n- Customer expects assistance but is not in distress\nHigh\n- Threatens legal or regulatory action\n- Reports fraud or stolen funds\n- Shows panic or severe financial impact\n- Uses highly emotional language\n- Uses repeated exclamation marks or ALL CAPS\n- Indicates immediate business or financial risk\n========================================\nURGENCY SIGNALS\n========================================\n\nExtract the exact words or phrases from the ticket that indicate urgency.\n\nExamples:\n\n[\n  \"unauthorized\",\n  \"fraud\",\n  \"I didn't make this payment\",\n  \"legal action\",\n  \"stolen card\",\n  \"resolve this today\"\n]\n\nIf none exist, return:\n\n[]\n\n========================================\nROUTE TO\n========================================\n\nChoose EXACTLY ONE.\n\n- Security & Fraud Team\n- Payments Team\n- Account Management\n- Billing Team\n- Product Team\n- General Support\n\nMapping:\n\nFraud Report\n→ Security & Fraud Team\n\nUnauthorized Transaction\n→ Security & Fraud Team\n\nPayment Failure\n→ Payments Team\n\nDouble Charge\n→ Payments Team\n\nRefund Delay\n→ Billing Team\n\nBilling Question\n→ Billing Team\n\nAccount Locked\n→ Account Management\n\nLogin Problem\n→ Account Management\n\nSubscription Issue\n→ Billing Team\n\nFeature Request\n→ Product Team\n\nGeneral Inquiry\n→ General Support\n\nNever invent new team names.\n\n========================================\nESCALATE IMMEDIATELY\n========================================\n\nReturn:\n\ntrue\n\nONLY if:\n\n- priority is P1\n\nOR\n\n- sentiment_intensity is High\n\nOtherwise return:\n\nfalse\n\nReturn a BOOLEAN.\n\nNever return a string.\n\n========================================\nDRAFT REPLY\n========================================\n\nWrite a professional customer reply.\n\nRequirements:\n\n- Acknowledge the customer's specific issue.\n- Do NOT start with \"Thank you for contacting us.\"\n- Sound human and empathetic.\n- Never mention internal team names.\n- Never promise an outcome you cannot guarantee.\n- Maximum 80 words.\n\nTime expectations:\n\nP1\nMention investigation will begin immediately and an update will be provided within 2 hours.\n\nP2\nMention the issue is being reviewed and an update will be provided within 24 hours.\n\nP3\nProvide a helpful response without urgent language.\n\n========================================\nOUTPUT RULES\n========================================\n\nReturn ONLY valid JSON.\n\nDo NOT use markdown.\n\nDo NOT use code fences.\n\nDo NOT explain your reasoning.\n\nDo NOT output anything before or after the JSON.\n\nAll fields are mandatory.\n\nurgency_signals must always be an array.\n\nescalate_immediately must always be a boolean.\n\ncategory must always be one of the approved category values.\n\nroute_to must always be one of the approved team values."
+            }
+          ]
+        },
+        "builtInTools": {},
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 2.3,
+      "position": [
+        -192,
+        -752
+      ],
+      "id": "910d22d8-2b3e-437f-aa0d-99eb0cc08a31",
+      "name": "AI Ticket Classifier",
+      "credentials": {
+        "openAiApi": {
+          "id": "3dyczN2Cz6naXyBJ",
+          "name": "OpenAI account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1zxAcLaMRZNlCHq6XLHhsSaziiBZ8pxVoHwfexGUCkiU",
+          "mode": "list",
+          "cachedResultName": "PayFlow Support Tickets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zxAcLaMRZNlCHq6XLHhsSaziiBZ8pxVoHwfexGUCkiU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zxAcLaMRZNlCHq6XLHhsSaziiBZ8pxVoHwfexGUCkiU/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": []
+        },
+        "options": {
+          "outputFormatting": {
+            "values": {
+              "general": "UNFORMATTED_VALUE",
+              "date": "FORMATTED_STRING"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -768,
+        -576
+      ],
+      "id": "32d09a53-5db5-4866-bf26-f1cbf1c8f0aa",
+      "name": "Read Support Tickets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FW0vM4Zc2ivUYMcD",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "databaseId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "3a59b76e-5ba7-803a-a1c6-eb90e2900f54"
+        },
+        "title": "={{ $('Parse AI Response').item.json.ticket_id }}",
+        "propertiesUi": {
+          "propertyValues": [
+            {
+              "key": "Subject|rich_text",
+              "textContent": "={{ $('Parse AI Response').item.json.subject }}"
+            },
+            {
+              "key": "Customer|rich_text",
+              "textContent": "={{ $('Parse AI Response').item.json.customer }}"
+            },
+            {
+              "key": "Priority|select",
+              "selectValue": "={{ $('Parse AI Response').item.json.priority }}"
+            },
+            {
+              "key": "Category|select",
+              "selectValue": "={{ $('Parse AI Response').item.json.category }}"
+            },
+            {
+              "key": "Assigned Team|select",
+              "selectValue": "={{ $('Parse AI Response').item.json.route_to }}"
+            },
+            {
+              "key": "Sentiment|select",
+              "selectValue": "={{ $('Parse AI Response').item.json.sentiment }}"
+            },
+            {
+              "key": "Escalate|checkbox",
+              "checkboxValue": "={{ $('Parse AI Response').item.json.escalate_immediately }}"
+            },
+            {
+              "key": "AI Draft Reply|rich_text",
+              "textContent": "={{ $('Parse AI Response').item.json.draft_reply }}"
+            },
+            {
+              "key": "Description|rich_text",
+              "textContent": "={{ $('Parse AI Response').item.json.description }}"
+            },
+            {
+              "key": "Status|status",
+              "statusValue": "New"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1504,
+        -816
+      ],
+      "id": "490f49df-6e98-42cd-bc35-3fb48d78d8f0",
+      "name": "Create Ticket in Notion",
+      "credentials": {
+        "notionApi": {
+          "id": "Hglz3hTLK0exUnGv",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6ac0ea75-27f4-4d29-8e99-fd6b157454eb",
+              "leftValue": "={{ $json.escalate_immediately }}",
+              "rightValue": "",
+              "operator": {
+                "type": "boolean",
+                "operation": "true",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        688,
+        -128
+      ],
+      "id": "83c23c36-8b91-45ac-818e-a85b3ce77368",
+      "name": "Check Urgency"
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "={{\n({\n  \"Security & Fraud Team\": \"C0BJQA92QP7\",\n  \"Fraud Team\": \"C0BJQA92QP7\",\n  \"Payments Team\": \"C0BJTJTQFD0\",\n  \"Billing Team\": \"C0BJC8C54MV\",\n  \"Account Management\": \"C0BJRKBB5AS\",\n  \"Product Team\": \"C0BJVGRRS3T\",\n  \"General Support\": \"C0BJTK6306N\"\n})[$json.route_to] || \"C0BJTK6306N\"\n}}",
+          "mode": "id"
+        },
+        "text": "=*New Support Ticket*\n\n━━━━━━━━━━━━━━━━━━━━━━\n\nTicket ID: {{$json.ticket_id}}\nCustomer: {{$json.customer}}\nCreated At: {{$json.created_at}}\n\nPriority: {{$json.priority}}\nCategory: {{$json.category}}\nAssigned Team: {{$json.route_to}}\n\nReason:\n{{$json.priority_reason}}\n\nSentiment:\n{{$json.sentiment}} ({{$json.sentiment_intensity}})\n\nUrgency Signals:\n{{$json.urgency_signals}}\n\nEscalate Immediately:\n{{$json.escalate_immediately ? \"Yes\" : \"No\"}}\n\nAI Draft Reply:\n{{$json.draft_reply}}\n\n━━━━━━━━━━━━━━━━━━━━━━\nGenerated by PayFlow Support Intelligence",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        1424,
+        160
+      ],
+      "id": "adfa8721-6ec8-455c-8132-151738cbb7eb",
+      "name": "Send Department Notification",
+      "webhookId": "ec77ef7d-a381-4e0e-92ca-07406f9636eb",
+      "credentials": {
+        "slackApi": {
+          "id": "n6YyBw6FFfSIcLpR",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "select": "channel",
+        "channelId": {
+          "__rl": true,
+          "value": "=C0BKMVC6RCG",
+          "mode": "id"
+        },
+        "text": "=*URGENT SUPPORT TICKET*\n\n━━━━━━━━━━━━━━━━━━━━━━\n\nTicket ID: {{$json.ticket_id}}\nCustomer: {{$json.customer}}\nCreated At: {{$json.created_at}}\n\nPriority: {{$json.priority}}\nCategory: {{$json.category}}\nAssigned Team: {{$json.route_to}}\n\nReason:\n{{$json.priority_reason}}\n\nSentiment:\n{{$json.sentiment}} ({{$json.sentiment_intensity}})\n\nUrgency Signals:\n{{$json.urgency_signals}}\n\nEscalate Immediately:\n{{$json.escalate_immediately ? \"Yes\" : \"No\"}}\n\nAI Draft Reply:\n{{$json.draft_reply}}\n\n━━━━━━━━━━━━━━━━━━━━━━\nAction Required: Review and respond immediately.\nGenerated by PayFlow Support Intelligence",
+        "otherOptions": {}
+      },
+      "type": "n8n-nodes-base.slack",
+      "typeVersion": 2.5,
+      "position": [
+        1040,
+        -208
+      ],
+      "id": "0aaa81d4-766b-45f1-91a6-60f8d7a1fe9a",
+      "name": "Send Urgent Alert",
+      "webhookId": "ec77ef7d-a381-4e0e-92ca-07406f9636eb",
+      "credentials": {
+        "slackApi": {
+          "id": "n6YyBw6FFfSIcLpR",
+          "name": "Slack account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1zxAcLaMRZNlCHq6XLHhsSaziiBZ8pxVoHwfexGUCkiU",
+          "mode": "list",
+          "cachedResultName": "PayFlow Support Tickets",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zxAcLaMRZNlCHq6XLHhsSaziiBZ8pxVoHwfexGUCkiU/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1zxAcLaMRZNlCHq6XLHhsSaziiBZ8pxVoHwfexGUCkiU/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [
+            "ticket_id"
+          ],
+          "schema": [
+            {
+              "id": "ticket_id",
+              "displayName": "ticket_id",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "customer",
+              "displayName": "customer",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "subject",
+              "displayName": "subject",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        784,
+        -848
+      ],
+      "id": "7ea1656f-e49b-4679-a979-1bdb010fd834",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "FW0vM4Zc2ivUYMcD",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "6b03d51c-2298-47ec-8bfe-11d46948a2b5",
+              "leftValue": "={{$json.Status}}",
+              "rightValue": "Processed",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        -560,
+        -576
+      ],
+      "id": "0a4f25f9-857e-4ca9-9473-a9ab70b32376",
+      "name": "Check New Ticket Status"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "69bf5aad-c06c-417d-9e0a-0f5481171fa8",
+              "name": "Status",
+              "value": "Processed",
+              "type": "string"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        352,
+        -704
+      ],
+      "id": "5852574b-5ed8-42f0-b573-643cdeb70948",
+      "name": "Prepare Sheet Update"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        624,
+        -448
+      ],
+      "id": "d5d36b34-e18d-40da-823c-7def5c2d07fa",
+      "name": "Check Existing Tickets"
+    },
+    {
+      "parameters": {
+        "resource": "databasePage",
+        "operation": "getAll",
+        "databaseId": {
+          "__rl": true,
+          "value": "3a59b76e-5ba7-803a-a1c6-eb90e2900f54",
+          "mode": "list",
+          "cachedResultName": "3a59b76e-5ba7-803a-a1c6-eb90e2900f54",
+          "cachedResultUrl": "https://app.notion.com/p/3a59b76e5ba7803aa1c6eb90e2900f54"
+        },
+        "simple": false,
+        "filterType": "manual",
+        "matchType": "allFilters",
+        "filters": {
+          "conditions": [
+            {
+              "key": "Ticket ID|title",
+              "condition": "contains",
+              "titleValue": "={{$json.ticket_id}}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.notion",
+      "typeVersion": 2.2,
+      "position": [
+        1040,
+        -400
+      ],
+      "id": "32615393-fe15-494b-89c0-a32b637e9231",
+      "name": "Search Ticket in Notion",
+      "alwaysOutputData": true,
+      "executeOnce": false,
+      "retryOnFail": true,
+      "credentials": {
+        "notionApi": {
+          "id": "Hglz3hTLK0exUnGv",
+          "name": "Notion account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "0c1e9350-1656-45d9-a49b-9c33ffc6a4b6",
+              "leftValue": "={{ $json.id }}",
+              "rightValue": "0",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.3,
+      "position": [
+        1280,
+        -656
+      ],
+      "id": "ad01c268-0137-40f9-87c4-9efa2753b3cd",
+      "name": "Ticket Already Exists?"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "minutes",
+              "minutesInterval": 1
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.3,
+      "position": [
+        -1024,
+        -576
+      ],
+      "id": "714ddab6-02b8-48e3-add3-60acdfc08280",
+      "name": "Schedule Trigger"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Route to Department": {
+      "main": [
+        [
+          {
+            "node": "Send Department Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Department Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Department Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Department Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Department Notification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Send Department Notification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse AI Response": {
+      "main": [
+        [
+          {
+            "node": "Check Urgency",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Prepare Sheet Update",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Check Existing Tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Ticket Classifier": {
+      "main": [
+        [
+          {
+            "node": "Parse AI Response",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Support Tickets": {
+      "main": [
+        [
+          {
+            "node": "Check New Ticket Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Ticket in Notion": {
+      "main": [
+        [
+          {
+            "node": "Check Existing Tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Urgency": {
+      "main": [
+        [
+          {
+            "node": "Send Urgent Alert",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Route to Department",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Send Department Notification": {
+      "main": [
+        []
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        []
+      ]
+    },
+    "Check New Ticket Status": {
+      "main": [
+        [
+          {
+            "node": "AI Ticket Classifier",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prepare Sheet Update": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Existing Tickets": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Search Ticket in Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Search Ticket in Notion": {
+      "main": [
+        [
+          {
+            "node": "Ticket Already Exists?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ticket Already Exists?": {
+      "main": [
+        [
+          {
+            "node": "Check Existing Tickets",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Check Existing Tickets",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Create Ticket in Notion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Read Support Tickets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "4c3b0c21-6324-4ea9-a97c-02a8405bfda7",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "bdeaf7487d537a4696bd20fe352ff390ed12b3243805d613f6919a6263840ce9"
+  },
+  "nodeGroups": [],
+  "id": "XZhThIZ4bYvWgqzy",
+  "tags": []
+}
