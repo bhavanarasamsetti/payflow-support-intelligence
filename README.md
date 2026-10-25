@@ -408,6 +408,44 @@ The backend is containerized using **Docker** and deployed to **Google Cloud Run
 
 `https://payflow-support-backend-610039392906.europe-west3.run.app/api/tickets`
 
+## CI/CD and Container Build Validation
+
+PayFlow Support Intelligence uses **GitHub Actions** to automate code quality checks, backend testing, and Docker image build validation.
+
+### 1. Continuous Integration (CI)
+
+The CI workflow runs automatically when code is pushed to the `main` branch or a pull request targets `main`.
+
+It performs the following checks:
+
+- **Frontend validation:** Installs dependencies, runs lint checks, and builds the React application.
+- **Backend testing:** Installs backend dependencies and executes automated tests.
+- **Automated feedback:** Reports whether the checks pass or fail through GitHub Actions.
+
+### 2. Backend Container Build Validation
+
+A separate GitHub Actions workflow validates the backend Docker image when relevant backend files or the workflow itself change on `main`, including relevant pull requests.
+
+The workflow:
+
+- Checks out the repository.
+- Builds the backend Docker image using `server/Dockerfile`.
+- Verifies that the image can be built successfully.
+
+The image is built on a GitHub-hosted runner. It is not pushed to Google Cloud Artifact Registry, and the workflow does not deploy a new version to Google Cloud Run.
+
+### 3. Continuous Deployment (CD)
+
+The application is already deployed to Google Cloud Run. However, automatic deployment from GitHub Actions to Cloud Run has not yet been implemented.
+
+The existing workflows establish a foundation for a future CD pipeline, in which validated backend changes could be automatically deployed to Cloud Run after the required deployment configuration is added.
+
+### Workflow Status
+
+Both GitHub Actions workflows have completed successfully, demonstrating automated frontend checks, backend tests, and backend Docker image build validation.
+
+**Technologies:** GitHub Actions • Docker • Node.js • React • TypeScript • Google Cloud Run
+
 # Future Enhancements
 
 - AI-generated customer reply suggestions
