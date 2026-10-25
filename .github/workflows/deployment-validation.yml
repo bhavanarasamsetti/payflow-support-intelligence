@@ -1,0 +1,27 @@
+name: Backend Deployment Validation
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - "server/**"
+      - ".github/workflows/deployment-validation.yml"
+  pull_request:
+    branches:
+      - main
+    paths:
+      - "server/**"
+      - ".github/workflows/deployment-validation.yml"
+
+jobs:
+  build-backend-image:
+    name: Validate Backend Docker Image
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Build backend image without deploying
+        run: docker build -t payflow-support-backend:validation -f server/Dockerfile server
