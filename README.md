@@ -20,7 +20,6 @@
 
 | Resource | Link |
 |----------|------|
-| 🌐 Live Application | https://payflow-support-intelligence.vercel.app |
 | ⚙️ Backend API | https://payflow-support-backend-610039392906.europe-west3.run.app/api/tickets |
 
 
@@ -462,9 +461,6 @@ Both GitHub Actions workflows have completed successfully, demonstrating automat
 # Author
 
 **Bhavana**
-
-AI Engineer
-
 - GitHub: https://github.com/bhavanarasamsetti
 - LinkedIn: https://www.linkedin.com/in/bhavana-rasamsetti-a89191349/
 
